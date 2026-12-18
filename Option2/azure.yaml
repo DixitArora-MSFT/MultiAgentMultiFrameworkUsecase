@@ -1,0 +1,66 @@
+# Azure Developer CLI (azd) configuration
+# Deploys the Agentic Content Factory to Azure Container Apps
+# For MVP Summit 2026 LAB015
+
+name: mvp-lab-content-factory
+metadata:
+  template: mvp-lab-content-factory@0.0.1
+  description: Multi-agent content factory with Azure Container Apps, Foundry AI, and OTEL telemetry
+
+services:
+  agent-research:
+    project: ./Lab/src/agent-research
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      remoteBuild: true
+
+  agent-creator:
+    project: ./Lab/src/agent-creator/AgentCreator
+    language: dotnet
+    host: containerapp
+    docker:
+      path: ../Dockerfile
+      context: ..
+      remoteBuild: true
+
+  dev-ui:
+    project: ./Lab/src/dev-ui
+    language: js
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      remoteBuild: true
+
+  agent-podcaster:
+    project: ./Lab/src/agent-podcaster
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      remoteBuild: true
+
+  # Full mode requires BOTH CONTENT_FACTORY_MODE=full and uncommenting this service.
+  # Keep commented in lab mode; see SETUP.md before provisioning a new environment.
+  # tts-server:
+  #   project: ./Lab/src/tts-server
+  #   language: python
+  #   host: containerapp
+  #   docker:
+  #     path: ./Dockerfile
+  #     context: .
+  #     remoteBuild: true
+
+infra:
+  path: ./infra
+  module: main
+
+hooks:
+  preprovision:
+    shell: pwsh
+    run: ./scripts/preflight.ps1
+    interactive: false
